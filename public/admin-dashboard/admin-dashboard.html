@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Zoo Management</title>
+  <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Zoo Admin</div>
+    <div class="nav-links">
+      <a href="animal.html">Animals</a>
+      <a href="employee.html">Staff</a>
+      <a href="ticket.html">Tickets</a>
+      <a href="report.html">Reports</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="dashboard-section">
+    <section class="hero">
+      <h1>Control Center</h1>
+      <p>Manage animals, staff and tickets from one place.</p>
+    </section>
+
+    <section class="dashboard-cards">
+      <a class="card card-animals" href="animal.html">
+        <h3>Add Animals</h3>
+        <p>Create and manage animal records.</p>
+      </a>
+      <a class="card card-staff" href="employee.html">
+        <h3>Add Staff</h3>
+        <p>Register zoo staff and manage details.</p>
+      </a>
+      <a class="card card-ticket" href="ticket.html">
+        <h3>Make Tickets</h3>
+        <p>Create ticket types and pricing.</p>
+      </a>
+    </section>
+
+    <section class="data-display-section">
+      <h2>Quick View</h2>
+      <div class="quick-buttons">
+        <button type="button" onclick="loadData('animal')">Show Animals</button>
+        <button type="button" onclick="loadData('employee')">Show Staff</button>
+      </div>
+
+      <div id="dataDisplaySection" style="display: none;">
+        <h3 id="dataTitle"></h3>
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead>
+              <tr id="tableHeaders"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function loadData(type) {
+      let endpoint = '';
+      let title = '';
+
+      if (type === 'animal') {
+        endpoint = '/animal';
+        title = 'All Animals';
+      } else if (type === 'employee') {
+        endpoint = '/employee';
+        title = 'All Staff';
+      } else {
+        return;
+      }
+
+      fetch(endpoint)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          document.getElementById('dataTitle').innerText = title;
+          const headers = Object.keys(data[0] || {});
+          const headerRow = document.getElementById('tableHeaders');
+          headerRow.innerHTML = '';
+
+          headers.forEach(header => {
+            const th = document.createElement('th');
+            th.innerText = header;
+            headerRow.appendChild(th);
+          });
+
+          const tableBody = document.getElementById('tableBody');
+          tableBody.innerHTML = '';
+          data.forEach(item => {
+            const row = document.createElement('tr');
+            headers.forEach(header => {
+              const cell = document.createElement('td');
+              cell.innerText = item[header];
+              row.appendChild(cell);
+            });
+            tableBody.appendChild(row);
+          });
+
+          document.getElementById('dataDisplaySection').style.display = 'block';
+        })
+        .catch(error => console.error('Error fetching data:', error));
+    }
+  </script>
+</body>
+</html>
